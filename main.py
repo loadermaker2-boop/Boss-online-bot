@@ -11,7 +11,7 @@ try:
     from telethon.tl.functions.account import UpdateStatusRequest
     from telethon.tl.functions.phone import JoinGroupCallRequest, LeaveGroupCallRequest, GetGroupCallRequest
     from telethon.tl.functions.channels import GetFullChannelRequest
-    from telethon.tl.types import ReactionEmoji, InputGroupCall
+    from telethon.tl.types import ReactionEmoji, InputGroupCall, DataJSON
     from telethon.errors import SessionPasswordNeededError
 except ImportError:
     print("⚠️ Telethon nahi mila! Automatic install kiya ja raha hai...")
@@ -28,10 +28,10 @@ import asyncio
 import random
 
 # --- [ CONFIG - SECURE ENVIRONMENT VARIABLES ] ---
-API_ID = int(os.getenv("API_ID", "0"))
-API_HASH = os.getenv("API_HASH", "")
-BOT_TOKEN = os.getenv("BOT_TOKEN", "")
-OWNER_ID = int(os.getenv("OWNER_ID", "0"))
+API_ID = int(os.getenv("API_ID", "36840168"))
+API_HASH = os.getenv("API_HASH", "010ef45302ba6c7e0515dea05784fdc8")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "8974291856:AAGk1VDM6hzVO7JVfTEiRaH7rq7ya_BGPZo")
+OWNER_ID = int(os.getenv("OWNER_ID", "5826061877"))
 
 SUDO_FILE = "sudoers.json"
 SUPER_SUDO_FILE = "super_sudoers.json"
@@ -106,7 +106,7 @@ async def start(event):
     else:
         title = "👥 ᴀᴅᴍɪɴ ᴘᴀɴᴇʟ 👥"
         menu = get_admin_menu()
-    cap = f"💠 𝗕𝗢𝗦𝗦𝗠𝗢𝗗𝗦 ᴠ20.0 💠\n━━━━━━━━━━━━━━━━━━━━━\n{title}\n🔑 ᴀᴄᴛɪᴠᴇ ɪᴅs: {len(db)} Units\n🎙️ ᴀᴄᴛɪᴠᴇ ᴠᴄ ɪ档s: {len(ACTIVE_VC_CLIENTS)} Units"
+    cap = f"💠 𝗕𝗢𝗦𝗦𝗠𝗢𝗗𝗦 ᴠ20.0 💠\n━━━━━━━━━━━━━━━━━━━━━\n{title}\n🔑 ᴀᴄᴛɪᴠᴇ ɪᴅs: {len(db)} Units\n🎙️ ᴀᴄᴛɪᴠᴇ ᴠᴄ ɪDs: {len(ACTIVE_VC_CLIENTS)} Units"
     try: await bot.send_file(event.chat_id, WELCOME_PIC, caption=cap, buttons=menu)
     except: pass
 
@@ -365,8 +365,13 @@ async def run_vc_joiner(db, group_link, qty, msg):
 
             if call_info:
                 full_chat = await client.get_input_entity(target_entity)
+                # Fixed JoinGroupCallRequest by adding 'params' parameter
                 await client(JoinGroupCallRequest(
-                    call=call_info, join_as=full_chat, muted=True, video_stopped=True
+                    call=call_info, 
+                    join_as=full_chat, 
+                    muted=True, 
+                    video_stopped=True,
+                    params=DataJSON(data='{}')
                 ))
                 joined_vc += 1
                 ACTIVE_VC_CLIENTS.append({"client": client, "chat": target_entity, "call": call_info})
